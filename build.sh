@@ -6,8 +6,12 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 CONFIG="${1:-release}"
-VERSION="$(cat VERSION 2>/dev/null || echo 0.0.0)"
-BUILD_NUM="$(date +%Y%m%d%H%M)"
+# Versions are YYYY.M.D-N (N = release number that day); see scripts/new-version.sh.
+VERSION="$(tr -d '[:space:]' < VERSION)"
+if [[ ! "$VERSION" =~ ^[0-9]{4}\.[0-9]{1,2}\.[0-9]{1,2}-[0-9]+$ ]]; then
+    echo "VERSION must look like 2026.12.5-1 (got '$VERSION')" >&2
+    exit 1
+fi
 
 swift build -c "$CONFIG" --product MNote
 swift build -c "$CONFIG" --product mdrender
@@ -32,7 +36,7 @@ rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN/MNote" "$APP/Contents/MacOS/M-Note"
 cp Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
-sed -e "s/__VERSION__/$VERSION/" -e "s/__BUILD__/$BUILD_NUM/" Resources/Info.plist > "$APP/Contents/Info.plist"
+sed -e "s/__VERSION__/$VERSION/" -e "s/__BUILD__/$VERSION/" Resources/Info.plist > "$APP/Contents/Info.plist"
 printf 'APPL????' > "$APP/Contents/PkgInfo"
 cp "$BIN/mdrender" build/mdrender
 

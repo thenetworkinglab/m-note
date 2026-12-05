@@ -46,6 +46,10 @@ This produces `build/M-Note.app` (ad-hoc signed) and `build/mdrender`. Copy the 
 `/Applications` and pick it under *Get Info → Open with → Change All…* for `.md` files
 if you want it as the default.
 
+Versions use calendar versioning: `YYYY.M.D-N`, where `N` counts releases made that day
+(e.g. `2026.12.5-1` is the first release on 5 December 2026). The current version is in
+`VERSION`; run `scripts/new-version.sh` to set it for a new release.
+
 `mdrender` is a command-line front end to the same engine:
 
 ```sh
