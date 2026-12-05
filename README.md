@@ -6,8 +6,6 @@ parser, syntax highlighter and preview styling are all part of this repo.
 
 Made by thenetworkinglab.
 
-![](docs/images/sample.png)
-
 ## Features
 
 - Side-by-side editor and live preview (or editor-only / preview-only: ⌘1 ⌘2 ⌘3)
