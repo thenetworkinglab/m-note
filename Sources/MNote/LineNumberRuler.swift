@@ -1,3 +1,7 @@
+// M-Note — a native macOS Markdown editor and viewer.
+// Copyright (C) 2026 thenetworkinglab
+// SPDX-License-Identifier: GPL-3.0-or-later (see LICENSE)
+
 import AppKit
 
 /// Gutter that numbers source lines (not wrapped fragments) for a TextKit 1 NSTextView.

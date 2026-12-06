@@ -1,3 +1,7 @@
+// M-Note — a native macOS Markdown editor and viewer.
+// Copyright (C) 2026 thenetworkinglab
+// SPDX-License-Identifier: GPL-3.0-or-later (see LICENSE)
+
 import Foundation
 
 /// The app was called MarkPad before it became M-Note, so its settings live under the old

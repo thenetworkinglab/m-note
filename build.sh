@@ -1,4 +1,7 @@
 #!/bin/bash
+# M-Note — a native macOS Markdown editor and viewer.
+# Copyright (C) 2026 thenetworkinglab
+# SPDX-License-Identifier: GPL-3.0-or-later (see LICENSE)
 # Build M-Note.app with SwiftPM (works with just the Command Line Tools).
 #   ./build.sh            release build -> build/M-Note.app
 #   ./build.sh debug      debug build
@@ -36,6 +39,7 @@ rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN/MNote" "$APP/Contents/MacOS/M-Note"
 cp Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
+cp LICENSE "$APP/Contents/Resources/LICENSE"
 sed -e "s/__VERSION__/$VERSION/" -e "s/__BUILD__/$VERSION/" Resources/Info.plist > "$APP/Contents/Info.plist"
 printf 'APPL????' > "$APP/Contents/PkgInfo"
 cp "$BIN/mdrender" build/mdrender

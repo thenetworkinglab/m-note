@@ -1,3 +1,7 @@
+// M-Note — a native macOS Markdown editor and viewer.
+// Copyright (C) 2026 thenetworkinglab
+// SPDX-License-Identifier: GPL-3.0-or-later (see LICENSE)
+
 import AppKit
 
 /// SwiftUI's DocumentGroup always creates a blank document during launch, even when the app
