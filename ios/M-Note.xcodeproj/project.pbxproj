@@ -1,0 +1,242 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		4D4E4F54450000000000000B /* LICENSE in Resources */ = {isa = PBXBuildFile; fileRef = 4D4E4F54450000000000000A /* LICENSE */; };
+		4D4E4F544500000000000010 /* MNoteCore in Frameworks */ = {isa = PBXBuildFile; productRef = 4D4E4F54450000000000000F /* MNoteCore */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		4D4E4F544500000000000004 /* M-Note.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "M-Note.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		4D4E4F54450000000000000A /* LICENSE */ = {isa = PBXFileReference; lastKnownFileType = text; name = LICENSE; path = ../LICENSE; sourceTree = "<group>"; };
+		4D4E4F54450000000000000C /* Config.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config.xcconfig; sourceTree = "<group>"; };
+		4D4E4F544500000000000017 /* Version.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Version.xcconfig; sourceTree = "<group>"; };
+		4D4E4F54450000000000000D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		4D4E4F544500000000000009 /* Reader */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Reader;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		4D4E4F544500000000000007 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4D4E4F544500000000000010 /* MNoteCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		4D4E4F544500000000000002 = {
+			isa = PBXGroup;
+			children = (
+				4D4E4F544500000000000009 /* Reader */,
+				4D4E4F54450000000000000D /* Info.plist */,
+				4D4E4F54450000000000000C /* Config.xcconfig */,
+				4D4E4F544500000000000017 /* Version.xcconfig */,
+				4D4E4F54450000000000000A /* LICENSE */,
+				4D4E4F544500000000000003 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		4D4E4F544500000000000003 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				4D4E4F544500000000000004 /* M-Note.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		4D4E4F544500000000000005 /* M-Note */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4D4E4F544500000000000012 /* Build configuration list for PBXNativeTarget "M-Note" */;
+			buildPhases = (
+				4D4E4F544500000000000006 /* Sources */,
+				4D4E4F544500000000000007 /* Frameworks */,
+				4D4E4F544500000000000008 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				4D4E4F544500000000000009 /* Reader */,
+			);
+			name = "M-Note";
+			packageProductDependencies = (
+				4D4E4F54450000000000000F /* MNoteCore */,
+			);
+			productName = "M-Note";
+			productReference = 4D4E4F544500000000000004 /* M-Note.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		4D4E4F544500000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+			};
+			buildConfigurationList = 4D4E4F544500000000000011 /* Build configuration list for PBXProject "M-Note" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 4D4E4F544500000000000002;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				4D4E4F54450000000000000E /* XCLocalSwiftPackageReference ".." */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 4D4E4F544500000000000003 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				4D4E4F544500000000000005 /* M-Note */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		4D4E4F544500000000000008 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4D4E4F54450000000000000B /* LICENSE in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		4D4E4F544500000000000006 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		4D4E4F544500000000000013 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				ENABLE_TESTABILITY = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		4D4E4F544500000000000014 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		4D4E4F544500000000000015 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 4D4E4F54450000000000000C /* Config.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = "io.github.thenetworkinglab.m-note";
+				PRODUCT_MODULE_NAME = MNoteReader;
+				PRODUCT_NAME = "M-Note";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		4D4E4F544500000000000016 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 4D4E4F54450000000000000C /* Config.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = "io.github.thenetworkinglab.m-note";
+				PRODUCT_MODULE_NAME = MNoteReader;
+				PRODUCT_NAME = "M-Note";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		4D4E4F544500000000000011 /* Build configuration list for PBXProject "M-Note" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4D4E4F544500000000000013 /* Debug */,
+				4D4E4F544500000000000014 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		4D4E4F544500000000000012 /* Build configuration list for PBXNativeTarget "M-Note" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4D4E4F544500000000000015 /* Debug */,
+				4D4E4F544500000000000016 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		4D4E4F54450000000000000E /* XCLocalSwiftPackageReference ".." */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ..;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		4D4E4F54450000000000000F /* MNoteCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = MNoteCore;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 4D4E4F544500000000000001 /* Project object */;
+}

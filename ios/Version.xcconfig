@@ -1,0 +1,3 @@
+// Written by scripts/new-version.sh; don't edit.
+MARKETING_VERSION = 2026.12.5
+CURRENT_PROJECT_VERSION = 1

@@ -57,6 +57,21 @@ build/mdrender README.md > readme.html
 build/mdrender --standalone README.md > readme.html   # with styles
 ```
 
+## iPhone reader
+
+`ios/M-Note.xcodeproj` is a read-only companion app for iOS 17 and later, using the same
+Markdown engine:
+
+- Opens Markdown files from the Files app, including iCloud Drive
+- Open a whole folder and relative images and links between its files work too (iOS only
+  lets an app read what you picked, so a file opened on its own can't load its images)
+- Outline, find in page, adjustable text size, dark mode
+- Remembers your place in each file, and picks up changes made elsewhere
+
+It needs full Xcode with the iOS platform installed. To put it on a phone, create
+`ios/Signing.xcconfig` (ignored by git) containing `DEVELOPMENT_TEAM = <your team ID>`,
+open the project, choose your phone and press Run.
+
 ## Layout
 
 | Path | What |
@@ -64,6 +79,7 @@ build/mdrender --standalone README.md > readme.html   # with styles
 | `Sources/MNoteCore` | Markdown → HTML engine, code highlighter, preview CSS/JS |
 | `Sources/MNote` | The app: document model, editor/preview controller, menus |
 | `Sources/mdrender` | CLI renderer |
+| `ios/` | iPhone reader app and its Xcode project |
 | `scripts/make_icon.swift` | Draws the app icon (run by `build.sh` when the icon is missing) |
 | `docs/sample.md` | Feature tour / syntax cheat sheet |
 

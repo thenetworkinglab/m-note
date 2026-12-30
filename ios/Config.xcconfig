@@ -1,0 +1,5 @@
+// Shared build settings for the iPhone app.
+#include "Version.xcconfig"
+// Your own signing team goes in ios/Signing.xcconfig, which git ignores:
+//   DEVELOPMENT_TEAM = ABCDE12345
+#include? "Signing.xcconfig"

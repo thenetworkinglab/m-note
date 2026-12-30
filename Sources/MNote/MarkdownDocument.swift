@@ -2,6 +2,7 @@
 // Copyright (C) 2026 thenetworkinglab
 // SPDX-License-Identifier: GPL-3.0-or-later (see LICENSE)
 
+import MNoteCore
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -25,10 +26,7 @@ final class MarkdownDocument: ReferenceFileDocument {
         guard let data = configuration.file.regularFileContents else {
             throw CocoaError(.fileReadCorruptFile)
         }
-        // UTF-8 first; fall back to Mac Roman / Latin-1 for old files.
-        text = String(data: data, encoding: .utf8)
-            ?? String(data: data, encoding: .macOSRoman)
-            ?? String(decoding: data, as: UTF8.self)
+        text = Markdown.text(from: data)
     }
 
     func snapshot(contentType: UTType) throws -> String { text }

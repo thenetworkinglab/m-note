@@ -3,10 +3,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later (see LICENSE)
 
 // Draws the M-Note app icon (1024x1024 PNG): a bold "M" next to a spiral notepad.
-// Usage: swift make_icon.swift out.png
+// Usage: swift make_icon.swift out.png [--ios]   (--ios: full-bleed and opaque, for iPhone)
 import AppKit
 
 let out = CommandLine.arguments.count > 1 ? CommandLine.arguments[1] : "icon_1024.png"
+let ios = CommandLine.arguments.contains("--ios")
 let px = 1024
 let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: px, pixelsHigh: px, bitsPerSample: 8,
                            samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
@@ -31,8 +32,19 @@ func withShadow(blur: Double, dy: Double, alpha: Double, _ draw: () -> Void) {
 // Squircle body on Apple's icon grid (824pt body, 100pt margins)
 let body = NSRect(x: 100, y: 100, width: 824, height: 824)
 let bodyPath = NSBezierPath(roundedRect: body, xRadius: 186, yRadius: 186)
-withShadow(blur: 24, dy: 10, alpha: 0.28) { NSColor.white.setFill(); bodyPath.fill() }
-NSGradient(starting: rgb(0.22, 0.50, 0.92), ending: rgb(0.10, 0.27, 0.62))!.draw(in: bodyPath, angle: -90)
+let blue = NSGradient(starting: rgb(0.22, 0.50, 0.92), ending: rgb(0.10, 0.27, 0.62))!
+if ios {
+    blue.draw(in: NSRect(x: 0, y: 0, width: px, height: px), angle: -90)
+    // scale the artwork up to where the Mac icon's margins were
+    let grow = NSAffineTransform()
+    grow.translateX(by: 512, yBy: 512)
+    grow.scale(by: 1024.0 / 824.0)
+    grow.translateX(by: -512, yBy: -512)
+    grow.concat()
+} else {
+    withShadow(blur: 24, dy: 10, alpha: 0.28) { NSColor.white.setFill(); bodyPath.fill() }
+    blue.draw(in: bodyPath, angle: -90)
+}
 
 // ---- Notepad (right), tilted slightly ----
 NSGraphicsContext.saveGraphicsState()
@@ -97,5 +109,13 @@ withShadow(blur: 18, dy: 8, alpha: 0.30) {
 }
 
 NSGraphicsContext.restoreGraphicsState()
-try! rep.representation(using: .png, properties: [:])!.write(to: URL(fileURLWithPath: out))
+var final = rep
+if ios {   // iPhone icons must not have an alpha channel
+    let ctx = CGContext(data: nil, width: px, height: px, bitsPerComponent: 8, bytesPerRow: 0,
+                        space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                        bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)!
+    ctx.draw(rep.cgImage!, in: CGRect(x: 0, y: 0, width: px, height: px))
+    final = NSBitmapImageRep(cgImage: ctx.makeImage()!)
+}
+try! final.representation(using: .png, properties: [:])!.write(to: URL(fileURLWithPath: out))
 print("wrote \(out)")
