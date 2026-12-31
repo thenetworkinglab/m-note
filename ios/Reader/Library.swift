@@ -31,7 +31,7 @@ enum Route: Hashable {
 /// The home screen's data: saved folders and recent documents.
 @MainActor
 final class Library: ObservableObject {
-    /// The app's own folder, which shows up in Files under On My iPhone.
+    /// The app's own folder: On My iPhone > M-Note in the Files app.
     static let deviceFolderID = UUID(uuidString: "00000000-0000-0000-0000-000000000001")!
     private static let maxRecents = 50
 
@@ -87,7 +87,7 @@ final class Library: ObservableObject {
     // MARK: Locations
 
     func folderName(_ id: UUID) -> String {
-        id == Self.deviceFolderID ? "On My iPhone" : folders.first { $0.id == id }?.name ?? "Folder"
+        id == Self.deviceFolderID ? "M-Note Folder" : folders.first { $0.id == id }?.name ?? "Folder"
     }
 
     func folderURL(_ id: UUID) throws -> URL {

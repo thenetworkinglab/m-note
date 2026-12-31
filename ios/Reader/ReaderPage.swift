@@ -63,7 +63,10 @@ enum ReaderPage {
       window.addEventListener('resize', function () {
         if (window.innerWidth === width) return;
         width = window.innerWidth;
+        // iOS moves the page itself while the rotation animates, so put it back afterwards too.
         restore();
+        setTimeout(restore, 250);
+        setTimeout(restore, 500);
       });
       document.addEventListener('load', function (e) {
         if (e.target.tagName !== 'IMG' || anchor <= 0 || Date.now() - lastScroll < 200) return;

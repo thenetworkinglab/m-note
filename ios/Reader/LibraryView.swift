@@ -40,7 +40,7 @@ struct LibraryView: View {
                 }
                 Section("Folders") {
                     NavigationLink(value: Route.folder(Library.deviceFolderID, path: "")) {
-                        Label("On My iPhone", systemImage: "iphone")
+                        Label(library.folderName(Library.deviceFolderID), systemImage: "iphone")
                     }
                     ForEach(library.folders) { folder in
                         NavigationLink(value: Route.folder(folder.id, path: "")) {

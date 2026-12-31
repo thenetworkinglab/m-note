@@ -19,7 +19,9 @@ struct ReaderView: View {
     var body: some View {
         ZStack {
             Color(uiColor: .pageBackground).ignoresSafeArea()
-            WebView(webView: model.webView).opacity(model.phase == .ready ? 1 : 0)
+            WebView(webView: model.webView)
+                .ignoresSafeArea(.container, edges: .bottom)   // text runs under the home bar
+                .opacity(model.phase == .ready ? 1 : 0)
             switch model.phase {
             case .loading: ProgressView()
             case .failed(let why):

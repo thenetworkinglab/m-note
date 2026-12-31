@@ -43,6 +43,8 @@ final class ReaderModel: NSObject, ObservableObject {
         webView.isOpaque = false
         webView.backgroundColor = .pageBackground
         webView.scrollView.backgroundColor = .pageBackground
+        // The page's own bottom padding clears the home bar; extra insets would skew scroll positions.
+        webView.scrollView.contentInsetAdjustmentBehavior = .never
     }
 
     // MARK: Loading
