@@ -16,7 +16,9 @@ enum ReaderPage {
     static func css(fontSize: Double) -> String {
         """
         body { font-size: \(Int(fontSize))px; line-height: 1.55; }
-        #content { max-width: 720px; padding: 16px 18px 56px; }
+        #content { max-width: none; padding: 16px 18px 56px; }
+        /* Sideways, iOS already keeps the page clear of the camera and rounded corners. */
+        @media (orientation: landscape) { #content { padding-left: 8px; padding-right: 8px; } }
         h1 { font-size: 1.7em; } h2 { font-size: 1.35em; } h3 { font-size: 1.15em; }
         ul, ol { padding-left: 1.5em; }
         img { height: auto; }
