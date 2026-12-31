@@ -3,11 +3,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later (see LICENSE)
 
 // Draws the M-Note app icon (1024x1024 PNG): a bold "M" next to a spiral notepad.
-// Usage: swift make_icon.swift out.png [--ios]   (--ios: full-bleed and opaque, for iPhone)
+// Usage: swift make_icon.swift out.png [--ios | --logo]
+//   --ios   full-bleed and opaque, for the iPhone icon
+//   --logo  just the "M" and notepad on a clear background, for the iPhone launch screen
 import AppKit
 
 let out = CommandLine.arguments.count > 1 ? CommandLine.arguments[1] : "icon_1024.png"
 let ios = CommandLine.arguments.contains("--ios")
+let logo = CommandLine.arguments.contains("--logo")
 let px = 1024
 let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: px, pixelsHigh: px, bitsPerSample: 8,
                            samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
@@ -33,8 +36,8 @@ func withShadow(blur: Double, dy: Double, alpha: Double, _ draw: () -> Void) {
 let body = NSRect(x: 100, y: 100, width: 824, height: 824)
 let bodyPath = NSBezierPath(roundedRect: body, xRadius: 186, yRadius: 186)
 let blue = NSGradient(starting: rgb(0.22, 0.50, 0.92), ending: rgb(0.10, 0.27, 0.62))!
-if ios {
-    blue.draw(in: NSRect(x: 0, y: 0, width: px, height: px), angle: -90)
+if ios || logo {
+    if ios { blue.draw(in: NSRect(x: 0, y: 0, width: px, height: px), angle: -90) }
     // scale the artwork up to where the Mac icon's margins were
     let grow = NSAffineTransform()
     grow.translateX(by: 512, yBy: 512)

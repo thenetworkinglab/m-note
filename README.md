@@ -92,6 +92,10 @@ saves renders of its layer tree to `<dir>`. It only scripts untitled windows; la
 `MNOTE_LOG_WINDOWS=<file>` logs launch events and the visible windows (to check, for
 example, that opening a file from Finder doesn't also open a blank window).
 
+## Privacy
+
+M-Note collects no data. See the [privacy policy](PRIVACY.md).
+
 ## License
 
 Copyright © 2026 thenetworkinglab.

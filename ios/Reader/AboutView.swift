@@ -5,6 +5,8 @@
 import SwiftUI
 
 struct AboutView: View {
+    private static let privacyPolicy = URL(string: "https://github.com/thenetworkinglab/m-note/blob/main/PRIVACY.md")!
+
     @Environment(\.dismiss) private var dismiss
 
     private var version: String {
@@ -24,6 +26,7 @@ struct AboutView: View {
                     Text("M-Note for iPhone").font(.headline)
                     Text("Version \(version)").foregroundStyle(.secondary)
                     Text("© 2026 thenetworkinglab. Free software under the GNU GPL v3 or later, with no warranty.")
+                    Link("Privacy Policy", destination: Self.privacyPolicy)
                     Divider()
                     Text(license).font(.caption2.monospaced())
                 }
