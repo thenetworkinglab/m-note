@@ -13,12 +13,16 @@ enum ReaderPage {
     static let defaultFontSize = 17.0
     static let fontSizes = 12.0...30.0
 
-    static func css(fontSize: Double) -> String {
+    /// Space to the left and right of the text, in points.
+    struct Margins: Equatable {
+        var left = 18.0
+        var right = 18.0
+    }
+
+    static func css(fontSize: Double, margins: Margins) -> String {
         """
         body { font-size: \(Int(fontSize))px; line-height: 1.55; }
-        #content { max-width: none; padding: 16px 18px 56px; }
-        /* Sideways, iOS already keeps the page clear of the camera and rounded corners. */
-        @media (orientation: landscape) { #content { padding-left: 8px; padding-right: 8px; } }
+        #content { max-width: none; padding: 16px \(margins.right)px 56px \(margins.left)px; }
         h1 { font-size: 1.7em; } h2 { font-size: 1.35em; } h3 { font-size: 1.15em; }
         ul, ol { padding-left: 1.5em; }
         img { height: auto; }
@@ -31,8 +35,8 @@ enum ReaderPage {
         """
     }
 
-    static func html(body: String, fontSize: Double) -> String {
-        PreviewTemplate.livePage(body: body, scheme: scheme, userCSS: css(fontSize: fontSize))
+    static func html(body: String, fontSize: Double, margins: Margins) -> String {
+        PreviewTemplate.livePage(body: body, scheme: scheme, userCSS: css(fontSize: fontSize, margins: margins))
     }
 
     /// Relative links and images resolve against the file's folder.

@@ -17,7 +17,7 @@ final class ReaderModel: NSObject, ObservableObject {
     /// Source line at the top of the screen.
     private(set) var line = 0.0
 
-    let webView: WKWebView
+    let webView: ReaderWebView
 
     private weak var library: Library?
     private var documentID: UUID?
@@ -27,6 +27,7 @@ final class ReaderModel: NSObject, ObservableObject {
     private var total = 1
     private var modified: Date?
     private var fontSize = ReaderPage.defaultFontSize
+    private var margins = ReaderPage.Margins()
     private var pageLoaded = false
     private var saveTask: Task<Void, Never>?
 
@@ -35,10 +36,14 @@ final class ReaderModel: NSObject, ObservableObject {
         config.setURLSchemeHandler(LocalMediaLoader(), forURLScheme: ReaderPage.scheme)
         config.userContentController.addUserScript(
             WKUserScript(source: ReaderPage.script, injectionTime: .atDocumentEnd, forMainFrameOnly: true))
-        webView = WKWebView(frame: .zero, configuration: config)
+        webView = ReaderWebView(frame: .zero, configuration: config)
         super.init()
         config.userContentController.add(WeakScriptHandler(self), name: "mnote")
         webView.navigationDelegate = self
+        webView.onMarginsChange = { [weak self] in
+            self?.margins = $0
+            self?.applyCSS()
+        }
         webView.isFindInteractionEnabled = true
         webView.isOpaque = false
         webView.backgroundColor = .pageBackground
@@ -97,7 +102,7 @@ final class ReaderModel: NSObject, ObservableObject {
     private func loadPage() {
         guard let fileURL else { return }
         pageLoaded = false
-        webView.loadHTMLString(ReaderPage.html(body: html, fontSize: fontSize), baseURL: ReaderPage.baseURL(for: fileURL))
+        webView.loadHTMLString(ReaderPage.html(body: html, fontSize: fontSize, margins: margins), baseURL: ReaderPage.baseURL(for: fileURL))
     }
 
     // MARK: Actions
@@ -110,7 +115,11 @@ final class ReaderModel: NSObject, ObservableObject {
 
     func setFontSize(_ size: Double) {
         fontSize = size
-        run("MNoteReader.setCSS(css)", ["css": ReaderPage.css(fontSize: size)])
+        applyCSS()
+    }
+
+    private func applyCSS() {
+        run("MNoteReader.setCSS(css)", ["css": ReaderPage.css(fontSize: fontSize, margins: margins)])
     }
 
     func find() {
@@ -131,6 +140,7 @@ final class ReaderModel: NSObject, ObservableObject {
 extension ReaderModel: WKNavigationDelegate, WKScriptMessageHandler {
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         pageLoaded = true
+        applyCSS()   // the phone may have turned while the page was loading
         if let fragment {
             run("MNoteReader.goToID(id, lines)", ["id": fragment, "lines": total])
             self.fragment = nil

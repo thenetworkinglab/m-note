@@ -20,7 +20,8 @@ struct ReaderView: View {
         ZStack {
             Color(uiColor: .pageBackground).ignoresSafeArea()
             WebView(webView: model.webView)
-                .ignoresSafeArea(.container, edges: .bottom)   // text runs under the home bar
+                // Text runs under the home bar; ReaderWebView works out the side margins.
+                .ignoresSafeArea(.container, edges: [.bottom, .horizontal])
                 .opacity(model.phase == .ready ? 1 : 0)
             switch model.phase {
             case .loading: ProgressView()
