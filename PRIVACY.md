@@ -16,6 +16,9 @@ service, that service handles syncing under its own privacy policy.
 If the iPhone and iPad app can't save your edits to a file, it keeps them as a separate copy
 in its own folder on your device, which you can see in the Files app.
 
+If you share a document from the iPhone and iPad app, M-Note makes a temporary copy on your
+device and hands it only to the app or person you choose.
+
 ## What M-Note remembers
 
 M-Note saves your settings on your device. The iPhone and iPad app also saves which folders
@@ -26,8 +29,9 @@ documents in the app's own folder. Documents you opened from elsewhere are not a
 ## When M-Note uses the internet
 
 - **Images and media in documents.** If a document includes an image, audio or video from
-  a website, M-Note loads it from that site when you view the document. The site can then
-  see your IP address and what was requested, as it would if you visited it in a browser.
+  a website, M-Note loads it from that site when you view the document or make a PDF of
+  it. The site can then see your IP address and what was requested, as it would if you
+  visited it in a browser.
 - **Links.** Web links you tap or click open outside M-Note, usually in your browser.
 
 M-Note makes no other internet connections of its own.

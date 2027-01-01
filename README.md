@@ -49,6 +49,8 @@ The companion app uses the same Markdown engine. It needs iOS or iPadOS 17 or la
 - Markdown colouring, list/quote continuation on Return, a formatting bar above the
   on-screen keyboard, and the Mac app's formatting shortcuts on a real one
 - Tap a task checkbox to tick it in the file
+- Share a document as its Markdown file or as a PDF, from the document itself or by touching
+  and holding a file in a list
 - Markdown Guide: the **?** button on the first screen, or the ⋯ menu in a document
 - Outline, find, adjustable text size, dark mode
 - Remembers your place in each file, and picks up changes made elsewhere

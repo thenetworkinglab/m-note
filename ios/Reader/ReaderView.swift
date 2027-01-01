@@ -45,6 +45,7 @@ struct ReaderView: View {
                 .disabled(model.phase != .ready || !model.canEdit)
                 Button("Outline", systemImage: "list.bullet") { showOutline = true }
                     .disabled(model.outline.isEmpty)
+                if width == .regular { shareMenu.disabled(model.phase != .ready) }
                 Menu("More", systemImage: "ellipsis.circle") {
                     if !model.canEdit {
                         Text("This file uses an older text encoding, so M-Note can only show it.")
@@ -61,7 +62,7 @@ struct ReaderView: View {
                     }
                     .menuActionDismissBehavior(.disabled)
                     Button("Reload", systemImage: "arrow.clockwise") { Task { await model.refresh(force: true) } }
-                    if let url = model.fileURL { ShareLink(item: url) }
+                    if width != .regular { shareMenu }
                     Button("Markdown Guide", systemImage: "questionmark.circle") { showGuide = true }
                 }
                 .disabled(model.phase != .ready)
@@ -124,6 +125,10 @@ struct ReaderView: View {
                 }
             }
         }
+    }
+
+    private var shareMenu: some View {
+        Menu("Share", systemImage: "square.and.arrow.up") { ShareButtons { model.share($0) } }
     }
 
     private var title: String {

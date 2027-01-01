@@ -37,6 +37,11 @@ struct LibraryView: View {
                                     Text(detail(doc)).font(.caption).foregroundStyle(.secondary).lineLimit(1)
                                 }
                             }
+                            .contextMenu {
+                                Section("Share") {
+                                    ShareButtons { library.share($0) { try library.location(of: doc) } }
+                                }
+                            }
                         }
                         .onDelete(perform: library.removeRecents)
                     }
@@ -81,6 +86,11 @@ struct LibraryView: View {
             switch result {
             case .success(let url): library.open(url)
             case .failure(let error): library.errorMessage = error.localizedDescription
+            }
+        }
+        .overlay {
+            if library.preparingShare {
+                ProgressView("Preparing…").padding(24).background(.regularMaterial, in: .rect(cornerRadius: 16))
             }
         }
         .sheet(isPresented: $showAbout) { AboutView() }
@@ -157,6 +167,16 @@ struct FolderView: View {
                         library.openDocument(folderID: folderID, path: join(entry.name))
                     } label: {
                         Label(entry.name, systemImage: "doc.text").foregroundStyle(Color.primary)
+                    }
+                    .contextMenu {
+                        Section("Share") {
+                            ShareButtons { format in
+                                library.share(format) {
+                                    let root = try library.folderURL(folderID)
+                                    return (root.appendingPathComponent(join(entry.name)), root)
+                                }
+                            }
+                        }
                     }
                 }
             }

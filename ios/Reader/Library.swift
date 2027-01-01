@@ -39,6 +39,11 @@ final class Library: ObservableObject {
     @Published private(set) var recents: [RecentDocument] = []
     @Published var path: [Route] = []
     @Published var errorMessage: String?
+    /// A copy to share is being made.
+    @Published var preparingShare = false
+    /// Where the copy now in `sharedFolder` came from.
+    var sharedOriginal: URL?
+    static let sharedFolder = URL.temporaryDirectory.appendingPathComponent("Shared")
 
     /// A document just created, which should open ready for typing.
     var editOnOpen: UUID?
@@ -54,6 +59,8 @@ final class Library: ObservableObject {
 
     /// Opens something chosen in the file picker or handed over by another app.
     func open(_ url: URL) {
+        // M-Note is in the share sheet too. The copy it is handed there is soon deleted, so open the original.
+        if let sharedOriginal, Self.canonical(url).hasPrefix(Self.canonical(Self.sharedFolder) + "/") { return open(sharedOriginal) }
         let access = ScopedAccess(url)
         defer { withExtendedLifetime(access) {} }
         do {

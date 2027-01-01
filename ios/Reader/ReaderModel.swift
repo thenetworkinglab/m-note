@@ -179,6 +179,13 @@ final class ReaderModel: NSObject, ObservableObject {
         finder?.presentFindNavigator(showingReplace: false)
     }
 
+    /// Shares the text as it is now, even if the last few words are not in the file yet.
+    func share(_ format: ShareFormat) {
+        guard let fileURL else { return }
+        let data = canEdit ? source.data : savedData
+        library?.share(format, file: fileURL, access: access) { data }
+    }
+
     func savePosition() {
         saveTask?.cancel()
         if let documentID, phase == .ready { library?.setLine(line, for: documentID) }
