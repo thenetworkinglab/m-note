@@ -1,4 +1,4 @@
-// M-Note — Markdown reader for iPhone.
+// M-Note — Markdown editor and viewer for iPhone and iPad.
 // Copyright (C) 2026 thenetworkinglab
 // SPDX-License-Identifier: GPL-3.0-or-later (see LICENSE)
 
@@ -9,7 +9,7 @@ import MNoteCore
 /// and a small script that keeps the reading position when the layout changes.
 enum ReaderPage {
     static let scheme = "mnote-file"
-    static let markdownExtensions: Set<String> = ["md", "markdown", "mdown", "mkd", "mkdn", "mdwn", "mdtxt", "mdtext", "txt"]
+    static let markdownExtensions = Markdown.fileExtensions
     static let defaultFontSize = 17.0
     static let fontSizes = 12.0...30.0
 
@@ -22,7 +22,7 @@ enum ReaderPage {
     static func css(fontSize: Double, margins: Margins) -> String {
         """
         body { font-size: \(Int(fontSize))px; line-height: 1.55; }
-        #content { max-width: none; padding: 16px \(margins.right)px 56px \(margins.left)px; }
+        #content { max-width: none; margin: 0 auto; padding: 16px \(margins.right)px 56px \(margins.left)px; }
         h1 { font-size: 1.7em; } h2 { font-size: 1.35em; } h3 { font-size: 1.15em; }
         ul, ol { padding-left: 1.5em; }
         img { height: auto; }
@@ -31,7 +31,9 @@ enum ReaderPage {
         pre code { overflow-wrap: normal; }
         table { font-size: .92em; }
         th, td { padding: 6px 10px; min-width: 5.5em; }
-        input[type=checkbox] { pointer-events: none; }
+        input[type=checkbox] { width: 1.05em; height: 1.05em; }
+        /* iPad: the same line length as on the Mac. Phones use the whole width. */
+        @media (min-width: 900px) and (min-height: 500px) { #content { max-width: 880px; } }
         """
     }
 
@@ -47,11 +49,6 @@ enum ReaderPage {
         let dir = file.deletingLastPathComponent().path
         c.path = dir.hasSuffix("/") ? dir : dir + "/"
         return c.url ?? URL(string: "\(scheme):///")!
-    }
-
-    static func lineCount(_ text: String) -> Int {
-        text.replacingOccurrences(of: "\r\n", with: "\n").replacingOccurrences(of: "\r", with: "\n")
-            .components(separatedBy: "\n").count
     }
 
     /// `anchor` is the source line at the top of the screen. It follows the reader's own

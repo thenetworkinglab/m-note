@@ -8,6 +8,7 @@ import UniformTypeIdentifiers
 
 extension UTType {
     static let markdownText = UTType(importedAs: "net.daringfireball.markdown", conformingTo: .plainText)
+    static let mdxText = UTType(importedAs: "org.mdxjs.mdx", conformingTo: .plainText)
 }
 
 final class MarkdownDocument: ReferenceFileDocument {
@@ -15,8 +16,8 @@ final class MarkdownDocument: ReferenceFileDocument {
 
     @Published var text: String
 
-    static var readableContentTypes: [UTType] { [.markdownText, .plainText] }
-    static var writableContentTypes: [UTType] { [.markdownText, .plainText] }
+    static var readableContentTypes: [UTType] { [.markdownText, .mdxText, .plainText] }
+    static var writableContentTypes: [UTType] { [.markdownText, .mdxText, .plainText] }
 
     init(text: String = "") {
         self.text = text

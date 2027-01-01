@@ -149,6 +149,8 @@ private struct HelpList: View {
         List {
             Text("Click an item to insert it at the cursor.")
                 .font(.caption).foregroundStyle(.secondary)
+            Button("See examples in the Markdown Guide") { GuideWindow.shared.show() }
+                .buttonStyle(.link).font(.caption)
             Text("Tip: ⌘-click anything in the preview to jump to it in the source.")
                 .font(.caption).foregroundStyle(.secondary)
             ForEach(helpSections, id: \.0) { section in

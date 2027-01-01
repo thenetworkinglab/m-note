@@ -103,6 +103,7 @@ final class DocumentController: NSObject, ObservableObject {
     var fileURL: URL? {
         didSet {
             if oldValue?.deletingLastPathComponent() != fileURL?.deletingLastPathComponent() { reloadPage() }
+            if Markdown.isMDX(oldValue) != Markdown.isMDX(fileURL) { scheduleRender(immediate: true) }
         }
     }
 
@@ -284,14 +285,8 @@ final class DocumentController: NSObject, ObservableObject {
     }
 
     private func recomputeLineStarts() {
-        var starts = [0]
-        var idx = 0
-        for u in textView.string.utf16 {
-            idx += 1
-            if u == 10 { starts.append(idx) }
-        }
-        lineStarts = starts
-        ruler?.lineStarts = starts
+        lineStarts = MarkdownEditing.lineStarts(textView.string)
+        ruler?.lineStarts = lineStarts
     }
 
     private func lineIndex(forUTF16 offset: Int) -> Int {
@@ -323,14 +318,14 @@ final class DocumentController: NSObject, ObservableObject {
 
     private func scheduleRender(immediate: Bool) {
         renderTask?.cancel()
-        let source = textView.string
+        let source = textView.string, mdx = Markdown.isMDX(fileURL)
         renderTask = Task { [weak self] in
             if !immediate {
                 try? await Task.sleep(nanoseconds: 90_000_000)
                 if Task.isCancelled { return }
             }
             let (rendering, counts) = await Task.detached(priority: .userInitiated) {
-                (Markdown.render(source), DocStats.compute(source))
+                (Markdown.render(source, mdx: mdx), DocStats.compute(source))
             }.value
             let html = rendering.html
             if Task.isCancelled { return }
@@ -532,118 +527,38 @@ final class DocumentController: NSObject, ObservableObject {
         if let select { textView.setSelectedRange(select) }
     }
 
+    private func apply(_ edit: TextEdit) { replace(edit.range, with: edit.replacement, select: edit.selection) }
+
     func toggleTask(line: Int) {
-        guard line >= 0, line < lineStarts.count else { return }
-        let ns = textView.string as NSString
-        let lineRange = ns.lineRange(for: NSRange(location: lineStarts[line], length: 0))
-        let lineStr = ns.substring(with: lineRange)
-        let re = try! NSRegularExpression(pattern: #"^\s*(?:>\s*)*(?:[-+*]|\d+[.)])\s+(\[[ xX]\])"#)
-        guard let m = re.firstMatch(in: lineStr, range: NSRange(location: 0, length: (lineStr as NSString).length)) else { return }
-        let box = m.range(at: 1)
-        let mark = NSRange(location: lineRange.location + box.location + 1, length: 1)
-        let current = ns.substring(with: mark)
-        replace(mark, with: current == " " ? "x" : " ")
+        guard line >= 0, line < lineStarts.count,
+              let edit = MarkdownEditing.toggleTask(textView.string, lineStart: lineStarts[line], selection: textView.selectedRange())
+        else { return }
+        replace(edit.range, with: edit.replacement)
     }
 
     func wrapSelection(_ prefix: String, _ suffix: String, placeholder: String) {
-        let sel = textView.selectedRange()
-        let ns = textView.string as NSString
-        let selected = ns.substring(with: sel)
-        let p = (prefix as NSString).length, s = (suffix as NSString).length
-        // Toggle off if the selection is already wrapped.
-        if sel.location >= p, NSMaxRange(sel) + s <= ns.length,
-           ns.substring(with: NSRange(location: sel.location - p, length: p)) == prefix,
-           ns.substring(with: NSRange(location: NSMaxRange(sel), length: s)) == suffix {
-            let outer = NSRange(location: sel.location - p, length: sel.length + p + s)
-            replace(outer, with: selected, select: NSRange(location: outer.location, length: sel.length))
-            return
-        }
-        let inner = selected.isEmpty ? placeholder : selected
-        replace(sel, with: prefix + inner + suffix,
-                select: NSRange(location: sel.location + p, length: (inner as NSString).length))
+        apply(MarkdownEditing.wrap(textView.string, selection: textView.selectedRange(),
+                                   prefix: prefix, suffix: suffix, placeholder: placeholder))
     }
 
     func insertLink() {
-        let sel = textView.selectedRange()
-        let selected = (textView.string as NSString).substring(with: sel)
-        if selected.hasPrefix("http://") || selected.hasPrefix("https://") {
-            let s = "[link text](\(selected))"
-            replace(sel, with: s, select: NSRange(location: sel.location + 1, length: 9))
-        } else {
-            let label = selected.isEmpty ? "link text" : selected
-            let s = "[\(label)](https://)"
-            let urlLoc = sel.location + (label as NSString).length + 3
-            replace(sel, with: s, select: NSRange(location: urlLoc, length: 8))
-        }
+        apply(MarkdownEditing.link(textView.string, selection: textView.selectedRange()))
     }
 
     /// Set (or toggle off) a heading level / blockquote / list prefix on the selected lines.
     func setLinePrefix(_ prefix: String) {
-        let ns = textView.string as NSString
-        let lr = ns.lineRange(for: textView.selectedRange())
-        let block = ns.substring(with: lr)
-        var lines = block.components(separatedBy: "\n")
-        let trailingNewline = block.hasSuffix("\n")
-        if trailingNewline { lines.removeLast() }
-        let strip = try! NSRegularExpression(pattern: #"^(#{1,6}\s+|>\s?|[-*+]\s+\[[ xX]\]\s+|[-*+]\s+)"#)
-        let allHave = lines.allSatisfy { $0.hasPrefix(prefix) || $0.isEmpty }
-        let out = lines.map { line -> String in
-            if line.isEmpty { return line }
-            if allHave { return String(line.dropFirst(prefix.count)) }
-            let r = NSRange(location: 0, length: (line as NSString).length)
-            let bare = strip.stringByReplacingMatches(in: line, range: r, withTemplate: "")
-            return prefix + bare
-        }.joined(separator: "\n") + (trailingNewline ? "\n" : "")
-        replace(lr, with: out, select: NSRange(location: lr.location, length: (out as NSString).length - (trailingNewline ? 1 : 0)))
+        apply(MarkdownEditing.setLinePrefix(textView.string, selection: textView.selectedRange(), prefix: prefix))
     }
 
     /// Continue lists / quotes when Return is pressed.
     private func continueList() -> Bool {
         let sel = textView.selectedRange()
-        guard sel.length == 0 else { return false }
-        let ns = textView.string as NSString
-        let lr = ns.lineRange(for: NSRange(location: sel.location, length: 0))
-        var line = ns.substring(with: lr)
-        if line.hasSuffix("\n") { line.removeLast() }
-        let re = try! NSRegularExpression(pattern: #"^(\s*(?:>\s?)*)(?:([-+*])|(\d{1,9})([.)]))(\s+)(\[[ xX]\]\s+)?(.*)$"#)
-        let lns = line as NSString
-        guard let m = re.firstMatch(in: line, range: NSRange(location: 0, length: lns.length)) else {
-            return continueQuote(line: line, lineStart: lr.location, cursor: sel.location)
+        guard let edit = MarkdownEditing.newline(textView.string, selection: sel) else { return false }
+        if edit.range == sel {
+            textView.insertText(edit.replacement, replacementRange: sel)   // undoes together with typing
+        } else {
+            apply(edit)
         }
-        func g(_ i: Int) -> String? {
-            let r = m.range(at: i)
-            return r.location == NSNotFound ? nil : lns.substring(with: r)
-        }
-        let contentStart = lr.location + m.range(at: 7).location
-        guard sel.location >= contentStart else { return false }
-        let indent = g(1) ?? ""
-        let content = g(7) ?? ""
-        if content.trimmed.isEmpty && sel.location == lr.location + lns.length {
-            // Empty item: end the list.
-            replace(NSRange(location: lr.location, length: lns.length), with: indent,
-                    select: NSRange(location: lr.location + (indent as NSString).length, length: 0))
-            return true
-        }
-        var marker = g(2) ?? ""
-        if let num = g(3), let n = Int(num) { marker = "\(n + 1)" + (g(4) ?? ".") }
-        let task = g(6) != nil ? "[ ] " : ""
-        let insert = "\n" + indent + marker + (g(5) ?? " ") + task
-        textView.insertText(insert, replacementRange: sel)
-        return true
-    }
-
-    private func continueQuote(line: String, lineStart: Int, cursor: Int) -> Bool {
-        let re = try! NSRegularExpression(pattern: #"^(\s*(?:>\s?)+)(.*)$"#)
-        let lns = line as NSString
-        guard let m = re.firstMatch(in: line, range: NSRange(location: 0, length: lns.length)) else { return false }
-        let prefix = lns.substring(with: m.range(at: 1))
-        let content = lns.substring(with: m.range(at: 2))
-        if content.trimmed.isEmpty {
-            replace(NSRange(location: lineStart, length: lns.length), with: "", select: NSRange(location: lineStart, length: 0))
-            return true
-        }
-        guard cursor >= lineStart + m.range(at: 2).location else { return false }
-        textView.insertText("\n" + prefix, replacementRange: textView.selectedRange())
         return true
     }
 
@@ -917,8 +832,7 @@ extension DocumentController: WKNavigationDelegate, WKScriptMessageHandler {
         decisionHandler(.cancel)
         if url.scheme == Self.scheme {
             let local = URL(fileURLWithPath: url.path)
-            let ext = local.pathExtension.lowercased()
-            if ["md", "markdown", "mdown", "mkd", "mkdn", "mdwn", "mdtxt", "mdtext", "txt"].contains(ext) {
+            if Markdown.fileExtensions.contains(local.pathExtension.lowercased()) {
                 NSDocumentController.shared.openDocument(withContentsOf: local, display: true) { _, _, error in
                     if let error { NSAlert(error: error).runModal() }
                 }

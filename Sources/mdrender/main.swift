@@ -26,7 +26,7 @@ if let path = args.first {
     source = String(decoding: FileHandle.standardInput.readDataToEndOfFile(), as: UTF8.self)
 }
 
-let r = Markdown.render(source)
+let r = Markdown.render(source, mdx: Markdown.isMDX(args.first.map { URL(fileURLWithPath: $0) }))
 if standalone {
     let fallback = args.first.map { ($0 as NSString).lastPathComponent } ?? "Document"
     print(PreviewTemplate.standalone(body: r.html, title: r.title ?? fallback), terminator: "")

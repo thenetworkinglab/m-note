@@ -1,4 +1,4 @@
-// M-Note — Markdown reader for iPhone.
+// M-Note — Markdown editor and viewer for iPhone and iPad.
 // Copyright (C) 2026 thenetworkinglab
 // SPDX-License-Identifier: GPL-3.0-or-later (see LICENSE)
 

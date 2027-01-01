@@ -1,4 +1,4 @@
-// M-Note — Markdown reader for iPhone.
+// M-Note — Markdown editor and viewer for iPhone and iPad.
 // Copyright (C) 2026 thenetworkinglab
 // SPDX-License-Identifier: GPL-3.0-or-later (see LICENSE)
 
@@ -40,6 +40,9 @@ final class Library: ObservableObject {
     @Published var path: [Route] = []
     @Published var errorMessage: String?
 
+    /// A document just created, which should open ready for typing.
+    var editOnOpen: UUID?
+
     private let defaults = UserDefaults.standard
 
     init() {
@@ -69,8 +72,9 @@ final class Library: ObservableObject {
         }
     }
 
-    func openDocument(folderID: UUID, path relative: String, fragment: String? = nil, replacingPath: Bool = false) {
+    func openDocument(folderID: UUID, path relative: String, fragment: String? = nil, editing: Bool = false, replacingPath: Bool = false) {
         let id = remember(folderID: folderID, path: relative, name: (relative as NSString).lastPathComponent, bookmark: nil)
+        if editing { editOnOpen = id }
         let route = Route.document(id, fragment: fragment)
         if replacingPath { path = [route] } else { path.append(route) }
     }
@@ -81,6 +85,39 @@ final class Library: ObservableObject {
             openDocument(folderID: folderID, path: relative, fragment: fragment)
         } else {
             errorMessage = "iOS only lets M-Note read files you've picked. To follow links to “\(target.lastPathComponent)”, open the folder it's in."
+        }
+    }
+
+    /// Creates an empty document in a folder and opens it for editing.
+    func createDocument(named name: String, folderID: UUID, path folderPath: String) async {
+        var name = name.trimmingCharacters(in: .whitespacesAndNewlines)
+            .replacingOccurrences(of: "/", with: "-").replacingOccurrences(of: ":", with: "-")
+        while name.hasPrefix(".") { name.removeFirst() }
+        if name.isEmpty { name = "Untitled" }
+        if !ReaderPage.markdownExtensions.contains((name as NSString).pathExtension.lowercased()) { name += ".md" }
+        let relative = folderPath.isEmpty ? name : folderPath + "/" + name
+        do {
+            let root = try folderURL(folderID)
+            try await Task.detached {
+                let access = ScopedAccess(root)
+                defer { withExtendedLifetime(access) {} }
+                try FileWriter.create(Data(), at: root.appendingPathComponent(relative))
+            }.value
+            openDocument(folderID: folderID, path: relative, editing: true)
+        } catch let error as CocoaError where error.code == .fileWriteFileExists {
+            errorMessage = "There is already a file called “\(name)” here."
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    /// An unused name in the app's own folder.
+    static func freeURL(for name: String, extension ext: String) -> URL {
+        var n = 1
+        while true {
+            let url = URL.documentsDirectory.appendingPathComponent(n == 1 ? name : "\(name) \(n)").appendingPathExtension(ext)
+            if !FileManager.default.fileExists(atPath: url.path) { return url }
+            n += 1
         }
     }
 

@@ -1,12 +1,13 @@
 # M-Note
 
-A small, native macOS Markdown editor and viewer — in the spirit of MacDown, built
-for current macOS with SwiftUI + AppKit. No third-party dependencies: the Markdown
-parser, syntax highlighter and preview styling are all part of this repo.
+A small, native Markdown editor and viewer for the Mac — in the spirit of MacDown, built
+for current macOS with SwiftUI + AppKit — with a companion app for
+[iPhone and iPad](#iphone-and-ipad). No third-party dependencies: the Markdown parser,
+syntax highlighter and preview styling are all part of this repo.
 
 Made by thenetworkinglab.
 
-## Features
+## Mac features
 
 - Side-by-side editor and live preview (or editor-only / preview-only: ⌘1 ⌘2 ⌘3)
 - Editor and preview scroll together, whichever one you scroll; switching views keeps your place
@@ -17,6 +18,8 @@ Made by thenetworkinglab.
 - Click a task checkbox in the preview to tick it in the source
 - Code-block highlighting for C/C++, Swift, Python, JS/TS, Go, Rust, shell, SQL,
   diff, HTML/XML, asm, BASIC, Pascal and more
+- Help ▸ Markdown Guide (⌘?) shows the syntax next to what it produces
+- Opens [`.mdx` files](#mdx-files) too
 - Relative images load from next to the file; links to other `.md` files open in M-Note
 - Markdown colouring in the editor, list/quote continuation on Return
 - Format menu: Bold ⌘B, Italic ⌘I, Underline ⌘U, Strikethrough ⇧⌘X, Link ⌘K, Code ⇧⌘K,
@@ -34,7 +37,36 @@ Made by thenetworkinglab.
 Scripts embedded in Markdown files are blocked in the preview (Content-Security-Policy),
 and the preview only reads image/media files from disk.
 
+## iPhone and iPad
+
+The companion app uses the same Markdown engine. It needs iOS or iPadOS 17 or later.
+
+- Opens and edits Markdown files from the Files app, including iCloud Drive
+- Open a whole folder and relative images and links between its files work too (iOS only
+  lets an app read what you picked, so a file opened on its own can't load its images)
+- New files, in the app's own folder or any folder you opened
+- On an iPad, editor and preview side by side, scrolling together
+- Markdown colouring, list/quote continuation on Return, a formatting bar above the
+  on-screen keyboard, and the Mac app's formatting shortcuts on a real one
+- Tap a task checkbox to tick it in the file
+- Markdown Guide: the **?** button on the first screen, or the ⋯ menu in a document
+- Outline, find, adjustable text size, dark mode
+- Remembers your place in each file, and picks up changes made elsewhere
+
+Edits are saved as you type. If the file was changed somewhere else in the meantime, M-Note
+asks which version to keep instead of overwriting it. Edits that can't be saved to their file
+are kept as an “unsaved copy” in the M-Note folder in Files. Line endings are left as they
+were, and files that aren't UTF-8 open read-only.
+
+## MDX files
+
+`.mdx` files are shown as Markdown; their code is never run. Imports, exports and comments
+are left out of the preview, text inside components is shown as usual, and a component with
+no text inside appears as its name, such as `<Chart />`.
+
 ## Building
+
+### Mac app
 
 Needs macOS 14+ and the Swift toolchain (Xcode or just the Command Line Tools).
 
@@ -57,29 +89,20 @@ build/mdrender README.md > readme.html
 build/mdrender --standalone README.md > readme.html   # with styles
 ```
 
-## iPhone reader
+### iPhone and iPad app
 
-`ios/M-Note.xcodeproj` is a read-only companion app for iOS 17 and later, using the same
-Markdown engine:
-
-- Opens Markdown files from the Files app, including iCloud Drive
-- Open a whole folder and relative images and links between its files work too (iOS only
-  lets an app read what you picked, so a file opened on its own can't load its images)
-- Outline, find in page, adjustable text size, dark mode
-- Remembers your place in each file, and picks up changes made elsewhere
-
-It needs full Xcode with the iOS platform installed. To put it on a phone, create
-`ios/Signing.xcconfig` (ignored by git) containing `DEVELOPMENT_TEAM = <your team ID>`,
-open the project, choose your phone and press Run.
+`ios/M-Note.xcodeproj` needs full Xcode with the iOS platform installed. To put the app on
+your device, create `ios/Signing.xcconfig` (ignored by git) containing
+`DEVELOPMENT_TEAM = <your team ID>`, open the project, choose your device and press Run.
 
 ## Layout
 
 | Path | What |
 |------|------|
-| `Sources/MNoteCore` | Markdown → HTML engine, code highlighter, preview CSS/JS |
-| `Sources/MNote` | The app: document model, editor/preview controller, menus |
+| `Sources/MNoteCore` | Shared by both apps: Markdown → HTML engine, MDX, highlighters, editing commands, preview CSS/JS, Markdown guide |
+| `Sources/MNote` | The Mac app: document model, editor/preview controller, menus |
 | `Sources/mdrender` | CLI renderer |
-| `ios/` | iPhone reader app and its Xcode project |
+| `ios/` | The iPhone and iPad app and its Xcode project |
 | `scripts/make_icon.swift` | Draws the app icon (run by `build.sh` when the icon is missing) |
 | `docs/sample.md` | Feature tour / syntax cheat sheet |
 

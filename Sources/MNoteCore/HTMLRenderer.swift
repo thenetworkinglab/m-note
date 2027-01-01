@@ -21,11 +21,17 @@ public struct MarkdownHeading: Equatable, Sendable {
 }
 
 public enum Markdown {
-    public static func render(_ source: String) -> MarkdownRendering {
+    /// File name extensions we open.
+    public static let fileExtensions: Set<String> = ["md", "markdown", "mdown", "mkd", "mkdn", "mdwn", "mdtxt", "mdtext", "mdx", "txt"]
+
+    public static func isMDX(_ file: URL?) -> Bool { file?.pathExtension.lowercased() == "mdx" }
+
+    public static func render(_ source: String, mdx: Bool = false) -> MarkdownRendering {
         var src = source
         if src.hasPrefix("\u{FEFF}") { src.removeFirst() }
         src = src.replacingOccurrences(of: "\r\n", with: "\n").replacingOccurrences(of: "\r", with: "\n")
         src = src.replacingOccurrences(of: "\u{0}", with: "\u{FFFD}")
+        if mdx { src = MDX.markdown(src) }
         let lines = src.components(separatedBy: "\n").enumerated().map { Line(text: expandLeadingTabs($1), num: $0) }
         let ctx = ParseContext()
         let blocks = BlockParser(ctx: ctx).parse(lines)
@@ -35,7 +41,7 @@ public enum Markdown {
         return MarkdownRendering(html: html + "\n", title: renderer.firstH1, headings: renderer.headings)
     }
 
-    public static func html(_ source: String) -> String { render(source).html }
+    public static func html(_ source: String, mdx: Bool = false) -> String { render(source, mdx: mdx).html }
 
     /// Decodes a file: UTF-8 first, falling back to Mac Roman for old files.
     public static func text(from data: Data) -> String {

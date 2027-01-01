@@ -2,22 +2,26 @@
 
 Last updated: 1 January 2027
 
-This covers M-Note for Mac and M-Note for iPhone, made by thenetworkinglab.
+This covers M-Note for Mac and M-Note for iPhone and iPad, made by thenetworkinglab.
 
 **M-Note does not collect any data about you.** It has no accounts, ads, analytics or
 tracking, and it does not send your documents to thenetworkinglab or anyone else.
 
 ## Your documents
 
-M-Note opens only the files and folders you choose, and reads them on your device. If you
-keep them in iCloud Drive or another storage service, that service handles syncing under
-its own privacy policy.
+M-Note opens only the files and folders you choose. It reads them on your device, and
+changes them only when you edit them. If you keep them in iCloud Drive or another storage
+service, that service handles syncing under its own privacy policy.
+
+If the iPhone and iPad app can't save your edits to a file, it keeps them as a separate copy
+in its own folder on your device, which you can see in the Files app.
 
 ## What M-Note remembers
 
-M-Note saves your settings on your device. The iPhone app also saves which folders and
-files you opened and your place in each file. Device backups may include this information.
-Deleting the iPhone app deletes it from your phone.
+M-Note saves your settings on your device. The iPhone and iPad app also saves which folders
+and files you opened and your place in each file. Device backups may include this
+information. Deleting the iPhone and iPad app deletes it from your device, along with any
+documents in the app's own folder. Documents you opened from elsewhere are not affected.
 
 ## When M-Note uses the internet
 

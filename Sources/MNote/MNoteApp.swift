@@ -66,6 +66,11 @@ struct MNoteCommands: Commands {
             Divider()
         }
 
+        CommandGroup(replacing: .help) {
+            Button("Markdown Guide") { GuideWindow.shared.show() }
+                .keyboardShortcut("?")
+        }
+
         CommandMenu("Format") {
             Button("Bold") { controller?.wrapSelection("**", "**", placeholder: "bold text") }
                 .keyboardShortcut("b")

@@ -1,4 +1,4 @@
-// M-Note — Markdown reader for iPhone.
+// M-Note — Markdown editor and viewer for iPhone and iPad.
 // Copyright (C) 2026 thenetworkinglab
 // SPDX-License-Identifier: GPL-3.0-or-later (see LICENSE)
 
@@ -23,7 +23,7 @@ struct AboutView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
-                    Text("M-Note for iPhone").font(.headline)
+                    Text("M-Note for iPhone and iPad").font(.headline)
                     Text("Version \(version)").foregroundStyle(.secondary)
                     Text("© 2026 thenetworkinglab. Free software under the GNU GPL v3 or later, with no warranty.")
                     Link("Privacy Policy", destination: Self.privacyPolicy)

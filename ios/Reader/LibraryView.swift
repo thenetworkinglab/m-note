@@ -1,4 +1,4 @@
-// M-Note — Markdown reader for iPhone.
+// M-Note — Markdown editor and viewer for iPhone and iPad.
 // Copyright (C) 2026 thenetworkinglab
 // SPDX-License-Identifier: GPL-3.0-or-later (see LICENSE)
 
@@ -7,6 +7,7 @@ import UniformTypeIdentifiers
 
 extension UTType {
     static let markdownText = UTType(importedAs: "net.daringfireball.markdown", conformingTo: .plainText)
+    static let mdxText = UTType(importedAs: "org.mdxjs.mdx", conformingTo: .plainText)
 }
 
 struct LibraryView: View {
@@ -14,6 +15,8 @@ struct LibraryView: View {
     @State private var showPicker = false
     @State private var pickingFolder = false
     @State private var showAbout = false
+    @State private var showGuide = false
+    @State private var namingFile = false
 
     var body: some View {
         NavigationStack(path: $library.path) {
@@ -40,7 +43,7 @@ struct LibraryView: View {
                 }
                 Section("Folders") {
                     NavigationLink(value: Route.folder(Library.deviceFolderID, path: "")) {
-                        Label(library.folderName(Library.deviceFolderID), systemImage: "iphone")
+                        Label(library.folderName(Library.deviceFolderID), systemImage: UIDevice.current.userInterfaceIdiom == .pad ? "ipad" : "iphone")
                     }
                     ForEach(library.folders) { folder in
                         NavigationLink(value: Route.folder(folder.id, path: "")) {
@@ -55,8 +58,12 @@ struct LibraryView: View {
                 ToolbarItem(placement: .topBarLeading) {
                     Button("About", systemImage: "info.circle") { showAbout = true }
                 }
+                ToolbarItem(placement: .topBarLeading) {
+                    Button("Markdown Guide", systemImage: "questionmark.circle") { showGuide = true }
+                }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Menu("Open", systemImage: "plus") {
+                    Menu("Add", systemImage: "plus") {
+                        Button("New File…", systemImage: "square.and.pencil") { namingFile = true }
                         Button("Open File…", systemImage: "doc.text") { pick(folder: false) }
                         Button("Open Folder…", systemImage: "folder") { pick(folder: true) }
                     }
@@ -70,13 +77,15 @@ struct LibraryView: View {
             }
         }
         .fileImporter(isPresented: $showPicker,
-                      allowedContentTypes: pickingFolder ? [.folder] : [.markdownText, .plainText]) { result in
+                      allowedContentTypes: pickingFolder ? [.folder] : [.markdownText, .mdxText, .plainText]) { result in
             switch result {
             case .success(let url): library.open(url)
             case .failure(let error): library.errorMessage = error.localizedDescription
             }
         }
         .sheet(isPresented: $showAbout) { AboutView() }
+        .sheet(isPresented: $showGuide) { GuideView() }
+        .newFileAlert(isPresented: $namingFile, folderID: Library.deviceFolderID, path: "")
         .alert("M-Note", isPresented: Binding(get: { library.errorMessage != nil },
                                               set: { if !$0 { library.errorMessage = nil } })) {
             Button("OK", role: .cancel) {}
@@ -98,6 +107,34 @@ struct LibraryView: View {
     }
 }
 
+private struct NewFileAlert: ViewModifier {
+    @Binding var isPresented: Bool
+    let folderID: UUID
+    let path: String
+    @EnvironmentObject private var library: Library
+    @State private var name = ""
+
+    func body(content: Content) -> some View {
+        content.alert("New File", isPresented: $isPresented) {
+            TextField("Name", text: $name)
+            Button("Cancel", role: .cancel) { name = "" }
+            Button("Create") {
+                let chosen = name
+                name = ""
+                Task { await library.createDocument(named: chosen, folderID: folderID, path: path) }
+            }
+        } message: {
+            Text("It will be saved in “\(path.isEmpty ? library.folderName(folderID) : (path as NSString).lastPathComponent)”.")
+        }
+    }
+}
+
+private extension View {
+    func newFileAlert(isPresented: Binding<Bool>, folderID: UUID, path: String) -> some View {
+        modifier(NewFileAlert(isPresented: isPresented, folderID: folderID, path: path))
+    }
+}
+
 struct FolderView: View {
     let folderID: UUID
     let path: String
@@ -106,6 +143,7 @@ struct FolderView: View {
     @State private var entries: [FileReader.Entry]?
     @State private var failure: String?
     @State private var filter = ""
+    @State private var namingFile = false
 
     var body: some View {
         List {
@@ -135,6 +173,12 @@ struct FolderView: View {
         .searchable(text: $filter, prompt: "Filter by name")
         .navigationTitle(path.isEmpty ? library.folderName(folderID) : (path as NSString).lastPathComponent)
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button("New File", systemImage: "square.and.pencil") { namingFile = true }.disabled(failure != nil)
+            }
+        }
+        .newFileAlert(isPresented: $namingFile, folderID: folderID, path: path)
         .task { await load() }
         .refreshable { await load() }
     }
