@@ -21,7 +21,7 @@ if let path = args.first {
         FileHandle.standardError.write("mdrender: cannot read \(path)\n".data(using: .utf8)!)
         exit(1)
     }
-    source = String(data: data, encoding: .utf8) ?? String(decoding: data, as: UTF8.self)
+    source = Markdown.text(from: data)
 } else {
     source = String(decoding: FileHandle.standardInput.readDataToEndOfFile(), as: UTF8.self)
 }

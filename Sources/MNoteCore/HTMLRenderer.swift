@@ -42,13 +42,6 @@ public enum Markdown {
     }
 
     public static func html(_ source: String, mdx: Bool = false) -> String { render(source, mdx: mdx).html }
-
-    /// Decodes a file: UTF-8 first, falling back to Mac Roman for old files.
-    public static func text(from data: Data) -> String {
-        String(data: data, encoding: .utf8)
-            ?? String(data: data, encoding: .macOSRoman)
-            ?? String(decoding: data, as: UTF8.self)
-    }
 }
 
 final class HTMLRenderer {
